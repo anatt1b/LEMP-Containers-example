@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      # Tietokannan data säilyy containerin uudelleenkäynnistyksen yli
+      - db_data:/var/lib/mysql
+      # Init-skripti ajetaan kerran kun tietokanta luodaan
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    # Haetaan valmis image Docker Hubista, ei buildata paikallisesti
+    image: ${DOCKERHUB_USERNAME}/lemp-backend:latest
+    environment:
+      DB_HOST: db
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    # Haetaan valmis image Docker Hubista, ei buildata paikallisesti
+    image: ${DOCKERHUB_USERNAME}/lemp-frontend:latest
+    depends_on:
+      - backend
+    ports:
+      # Vain frontend näkyy ulospäin porttiin 80
+      - "80:80"
+
+volumes:
+  db_data:

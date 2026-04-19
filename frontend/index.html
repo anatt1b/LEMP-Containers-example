@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Containerized LEMP Example</title>
+</head>
+<body>
+  <h1>Frontend (Nginx)</h1>
+
+  <!-- Tervehdysviesti backendiltä -->
+  <div id="msg">Loading message...</div>
+
+  <!-- Palvelimen aika MySQL:stä -->
+  <div id="time">Loading server time...</div>
+
+  <script>
+    // Hae tervehdys /api-reitiltä
+    fetch('/api')
+      .then(r => r.json())
+      .then(d => { document.getElementById('msg').innerText = d.message; })
+      .catch(e => { document.getElementById('msg').innerText = 'API error: ' + e; });
+
+    // Hae palvelimen aika /api/time-reitiltä
+    fetch('/api/time')
+      .then(r => r.json())
+      .then(d => { document.getElementById('time').innerText = 'Server time: ' + d.server_time; })
+      .catch(e => { document.getElementById('time').innerText = 'Time error: ' + e; });
+  </script>
+</body>
+</html>
